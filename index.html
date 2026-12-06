@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AZcar OVERTURE</title>
+<meta name="description" content="AZcar OVERTURE — フロントミッドV10と7速MTを積んだ、2シーターGT。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #050506;
+    --bg-2: #0b0b0d;
+    --line: rgba(255,255,255,0.12);
+    --text: #f2f2f4;
+    --muted: rgba(242,242,244,0.62);
+    --accent: #d41f2d;
+    --gutter: clamp(16px, 5vw, 72px);
+    --en: 'Space Grotesk', 'Noto Sans JP', sans-serif;
+    --jp: 'Noto Sans JP', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { background: var(--bg); color: var(--text); font-family: var(--jp); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img, video, canvas { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  /* 日本語を文節で折り返す */
+  p, h1, h2, h3, li, dd, .row span { word-break: auto-phrase; line-break: strict; text-wrap: pretty; }
+
+  /* ---------- 共通 ---------- */
+  .eyebrow { font-family: var(--en); font-size: 11px; letter-spacing: 0.34em; color: var(--muted); text-transform: uppercase; }
+  .h-sec { font-family: var(--en); font-weight: 400; font-size: clamp(36px, 6vw, 88px); letter-spacing: 0.02em; line-height: 1.02; margin-top: 18px; }
+  .p-sec { font-size: clamp(14px, 1.2vw, 16px); font-weight: 400; line-height: 2; color: var(--muted); max-width: 520px; margin-top: 24px; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .link { display: inline-flex; align-items: center; gap: 14px; font-family: var(--en); font-size: 12px; letter-spacing: 0.24em; padding: 6px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s ease, opacity .3s; }
+  .link:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+  /* ---------- ナビ ---------- */
+  .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px var(--gutter); transition: background .4s ease, padding .4s ease; }
+  .nav.solid { background: rgba(5,5,6,0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding-top: 14px; padding-bottom: 14px; }
+  .brand { font-family: var(--en); font-weight: 600; font-size: 14px; letter-spacing: 0.4em; }
+  .nav-links { display: flex; gap: 34px; font-family: var(--en); font-size: 11px; letter-spacing: 0.24em; color: var(--muted); }
+  .nav-links a { transition: color .3s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 26px; }
+  .sound { display: inline-flex; align-items: center; gap: 10px; font-family: var(--en); font-size: 11px; letter-spacing: 0.22em; color: var(--muted); }
+  .sound:hover { color: var(--text); }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .eq i { width: 2px; height: 3px; background: currentColor; transition: height .3s; }
+  .sound.on { color: var(--text); }
+  .sound.on .eq i { animation: eq 1s ease-in-out infinite alternate; }
+  .sound.on .eq i:nth-child(2) { animation-delay: -.4s; } .sound.on .eq i:nth-child(3) { animation-delay: -.7s; } .sound.on .eq i:nth-child(4) { animation-delay: -.2s; }
+  @keyframes eq { from { height: 2px; } to { height: 11px; } }
+  .sound[hidden] { display: none; }
+
+  /* ---------- ヒーロー ---------- */
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #000; }
+  .hero video, .hero .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .scrim { position: absolute; inset: 0; background:
+      linear-gradient(180deg, rgba(5,5,6,0.55) 0%, rgba(5,5,6,0) 22%, rgba(5,5,6,0) 50%, rgba(5,5,6,0.92) 90%, var(--bg) 100%),
+      linear-gradient(90deg, rgba(5,5,6,0.65) 0%, rgba(5,5,6,0) 60%); }
+  .hero-body { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(56px, 11vh, 120px); }
+  .hero h1 { font-family: var(--en); font-weight: 400; font-size: clamp(56px, 12vw, 200px); letter-spacing: 0.06em; line-height: 0.9; margin-top: 18px; }
+  .hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; margin-top: 28px; }
+  .hero-lead { font-size: clamp(14px, 1.15vw, 16px); font-weight: 400; line-height: 2; color: rgba(242,242,244,0.88); max-width: 460px; }
+  .hero-ctrl { position: absolute; right: var(--gutter); bottom: 22px; font-family: var(--en); font-size: 11px; letter-spacing: 0.22em; color: var(--muted); }
+  .hero-ctrl:hover { color: var(--text); }
+  .scroll-cue { position: absolute; left: 50%; bottom: 0; width: 1px; height: 46px; background: rgba(255,255,255,0.18); overflow: hidden; }
+  .scroll-cue::after { content: ''; position: absolute; left: 0; top: -46px; width: 1px; height: 46px; background: #fff; animation: cue 2.2s ease-in-out infinite; }
+  @keyframes cue { to { top: 46px; } }
+  .hero-in { opacity: 0; transform: translateY(24px); animation: heroIn 1.4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero-in.d2 { animation-delay: .25s; } .hero-in.d3 { animation-delay: .5s; }
+  @keyframes heroIn { to { opacity: 1; transform: none; } }
+
+  /* ---------- ステートメント ---------- */
+  .statement { padding: clamp(100px, 16vh, 200px) var(--gutter) clamp(80px, 12vh, 160px); }
+  .statement p.big { font-size: clamp(22px, 3.1vw, 44px); font-weight: 300; line-height: 1.75; letter-spacing: 0.02em; max-width: 1100px; }
+  .statement p.big em { font-style: normal; font-weight: 500; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(60px, 10vh, 110px); }
+  .stat { padding-top: 28px; border-top: 1px solid var(--line); }
+  .stat + .stat { margin-left: 24px; }
+  .stat .v { font-family: var(--en); font-size: clamp(34px, 4.4vw, 64px); font-weight: 400; }
+  .stat .v small { font-size: 0.3em; color: var(--muted); margin-left: 6px; letter-spacing: 0.14em; }
+  .stat .k { font-family: var(--en); font-size: 11px; letter-spacing: 0.24em; color: var(--muted); margin-top: 10px; }
+
+  /* ---------- DESIGN スクロール連動 ---------- */
+  .scrub { position: relative; height: 320vh; }
+  .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+  .scrub canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scrub .shade { position: absolute; inset: 0; pointer-events: none; background:
+      linear-gradient(180deg, var(--bg) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.85) 86%, rgba(0,0,0,0.95) 100%),
+      linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 55%); }
+  .stick-head { position: absolute; top: clamp(90px, 14vh, 140px); left: var(--gutter); z-index: 2; }
+  .cap { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(56px, 12vh, 130px); max-width: 460px; opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .cap.on { opacity: 1; transform: none; }
+  .cap .n { font-family: var(--en); font-size: 12px; letter-spacing: 0.3em; color: var(--muted); }
+  .cap h3 { font-family: var(--en); font-size: clamp(28px, 3.6vw, 52px); font-weight: 400; letter-spacing: 0.03em; margin-top: 10px; }
+  .cap p { font-size: 15px; font-weight: 400; line-height: 1.95; color: rgba(242,242,244,0.9); margin-top: 14px; }
+  .progress { position: absolute; right: var(--gutter); bottom: clamp(56px, 12vh, 130px); width: 120px; height: 1px; background: rgba(255,255,255,0.2); }
+  .progress i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: #fff; }
+
+  /* ---------- ギャラリー ---------- */
+  .gallery { padding: clamp(100px, 14vh, 180px) 0 clamp(60px, 8vh, 100px); }
+  .gallery-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 0 var(--gutter); }
+  .g-ctrl { display: flex; align-items: center; gap: 22px; font-family: var(--en); font-size: 12px; letter-spacing: 0.2em; color: var(--muted); }
+  .g-ctrl button { font-size: 20px; color: var(--text); padding: 6px; transition: opacity .3s; }
+  .g-ctrl button:disabled { opacity: .25; cursor: default; }
+  .g-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 48px var(--gutter) 0; scroll-padding-left: var(--gutter); scrollbar-width: none; }
+  .g-track::-webkit-scrollbar { display: none; }
+  .g-item { flex: 0 0 min(78vw, 1100px); scroll-snap-align: start; }
+  .g-item img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .g-item figcaption { margin-top: 16px; font-family: var(--en); font-size: 12px; letter-spacing: 0.2em; color: var(--muted); }
+  .g-bar { margin: 28px var(--gutter) 0; height: 1px; background: rgba(255,255,255,0.15); position: relative; }
+  .g-bar i { position: absolute; left: 0; top: 0; height: 1px; background: #fff; width: 25%; transition: left .4s ease; }
+
+  /* ---------- カラー（スクロール連動） ---------- */
+  .colors { position: relative; height: 380vh; }
+  .colors .stick { background: #0a0a0b; }
+  .colors .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; opacity: 0; transition: opacity 1s ease; }
+  .colors .stage img.on { opacity: 1; }
+  .colors .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,11,0.85) 0%, rgba(10,10,11,0) 30%, rgba(10,10,11,0) 66%, rgba(10,10,11,0.92) 100%); }
+  .c-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(40px, 9vh, 96px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .c-name .idx { font-family: var(--en); font-size: 12px; letter-spacing: 0.3em; color: var(--muted); }
+  .c-name b { display: block; font-family: var(--en); font-weight: 400; font-size: clamp(26px, 3.4vw, 48px); letter-spacing: 0.06em; margin-top: 8px; }
+  .c-name span { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .swatches { display: flex; gap: 18px; }
+  .sw { width: 40px; height: 40px; border-radius: 50%; position: relative; transition: transform .4s; }
+  .sw::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .4s; }
+  .sw.on { transform: scale(1.15); }
+  .sw.on::after { opacity: 1; }
+
+  /* ---------- V10 ---------- */
+  .engine { padding: clamp(100px, 14vh, 180px) var(--gutter); }
+  .engine-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 5vw, 80px); margin-top: 56px; align-items: start; }
+  .engine-view { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+  .engine-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity .7s ease, transform 1.2s ease; }
+  .engine-view img.on { opacity: 1; transform: none; }
+  .angles { display: flex; margin-top: 20px; }
+  .angles button { flex: 1; padding: 14px 0 0; text-align: left; font-family: var(--en); font-size: 11px; letter-spacing: 0.2em; color: var(--muted); position: relative; }
+  .angles button::before { content: ''; position: absolute; top: 0; left: 0; right: 8px; height: 1px; background: rgba(255,255,255,0.18); }
+  .angles button::after { content: ''; position: absolute; top: 0; left: 0; height: 1px; width: 0; background: #fff; transition: width .5s ease; }
+  .angles button.on { color: var(--text); }
+  .angles button.on::after { width: calc(100% - 8px); }
+  .spec-list { list-style: none; }
+  .spec-list li { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .spec-list li span:first-child { color: var(--muted); }
+  .spec-list li span:last-child { font-family: var(--en); letter-spacing: 0.03em; text-align: right; }
+
+  /* ---------- インテリア ---------- */
+  .interior { position: relative; height: 220vh; }
+  .cw { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+  .cw-in { position: absolute; inset: 0; transform-origin: 62% 34%; will-change: transform; }
+  .cw-in img { width: 100%; height: 100%; object-fit: cover; }
+  .interior .shade { position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, rgba(0,0,0,0.15) 18%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.9) 100%); }
+  .start-glow { position: absolute; width: 7%; aspect-ratio: 1; left: 40%; top: 46.3%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,40,50,0.55) 0%, rgba(255,40,50,0) 65%); opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+  .interior-copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(50px, 12vh, 120px); max-width: 500px; }
+
+  /* ---------- メーター ---------- */
+  .meter-block { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; padding: clamp(100px, 14vh, 180px) var(--gutter); }
+  .meter-block img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .feat { list-style: none; margin-top: 32px; }
+  .feat li { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .feat b { display: block; font-family: var(--en); font-size: 13px; letter-spacing: 0.18em; font-weight: 500; }
+  .feat span { display: block; font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.85; }
+
+  /* ---------- 写真の帯 ---------- */
+  .band { height: 92vh; height: 92svh; min-height: 420px; overflow: hidden; position: relative; }
+  .band img { position: absolute; left: 0; top: -8%; width: 100%; height: 116%; object-fit: cover; object-position: 50% 60%; will-change: transform; }
+
+  /* ---------- 諸元 ---------- */
+  .spec { padding: clamp(100px, 14vh, 180px) var(--gutter); }
+  .spec-side { margin-top: 56px; }
+  .spec-side img { width: 100%; aspect-ratio: 21/8; object-fit: cover; object-position: 50% 62%; }
+  .spec-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(24px, 4vw, 64px); margin-top: 40px; }
+  .spec-table dt { font-family: var(--en); font-size: 11px; letter-spacing: 0.28em; color: var(--text); padding: 18px 0 10px; border-bottom: 1px solid rgba(255,255,255,0.3); }
+  .spec-table .row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .spec-table .row span:first-child { color: var(--muted); }
+  .spec-table .row span:last-child { font-family: var(--en); text-align: right; }
+  .note { font-size: 12px; color: rgba(242,242,244,0.6); margin-top: 28px; line-height: 1.8; }
+
+  /* ---------- 商談予約 ---------- */
+  .reserve { position: relative; padding: clamp(110px, 16vh, 200px) var(--gutter); overflow: hidden; background: var(--bg-2); }
+  .reserve-in { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 100px); align-items: start; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 24px; }
+  .f { display: flex; flex-direction: column; gap: 6px; }
+  .f.full { grid-column: 1 / -1; }
+  .f label { font-size: 13px; color: var(--muted); }
+  .f label small { font-family: var(--en); font-size: 10px; letter-spacing: 0.22em; margin-left: 8px; color: rgba(242,242,244,0.4); }
+  .f label em { font-style: normal; font-size: 11px; color: var(--text); margin-left: 6px; }
+  .f input, .f select, .f textarea { background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.28); color: var(--text); font: inherit; font-size: 16px; padding: 10px 0; outline: none; border-radius: 0; transition: border-color .3s; -webkit-appearance: none; appearance: none; }
+  .f select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999'/%3E%3C/svg%3E") right 4px center no-repeat; }
+  .f select option { background: #111; }
+  .f input:focus, .f select:focus, .f textarea:focus { border-color: #fff; }
+  .f textarea { resize: vertical; min-height: 80px; }
+  .f .err { font-size: 12px; color: #ff6b75; min-height: 0; display: none; }
+  .f.bad input { border-color: #ff6b75; }
+  .f.bad .err { display: block; }
+  .submit { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 14px; background: var(--accent); color: #fff; font-family: var(--en); font-size: 12px; letter-spacing: 0.22em; padding: 18px 34px; margin-top: 6px; transition: background .3s, color .3s; }
+  .submit:hover { background: #fff; color: #000; }
+  .thanks { display: none; grid-column: 1 / -1; font-size: 15px; line-height: 2; }
+  form.sent .thanks { display: block; }
+
+  /* ---------- フッター ---------- */
+  footer { padding: 64px var(--gutter) 40px; display: grid; gap: 28px; font-family: var(--en); font-size: 11px; letter-spacing: 0.2em; color: var(--muted); }
+  .f-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
+  .f-links { display: flex; flex-wrap: wrap; gap: 28px; }
+  .f-links a:hover { color: var(--text); }
+  .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--jp); letter-spacing: 0.04em; font-size: 12px; }
+
+  /* ---------- 入口（音楽の案内） ---------- */
+  .gate { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px var(--gutter); transition: opacity 1.2s ease, visibility 1.2s; }
+  .gate.out { opacity: 0; visibility: hidden; }
+  .gate .brand { font-size: 12px; }
+  .gate h2 { font-family: var(--en); font-weight: 300; font-size: clamp(40px, 8vw, 96px); letter-spacing: 0.14em; margin-top: 28px; padding-left: 0.14em; }
+  .gate p { font-size: 14px; line-height: 2; color: var(--muted); margin-top: 28px; }
+  .gate-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 44px; margin-top: 44px; }
+  .gate-btns .link { font-size: 13px; padding: 10px 0; }
+  .gate-btns .sub { color: var(--muted); }
+  .gate .eq { height: 14px; margin-top: 40px; color: var(--muted); }
+  .gate .eq i { animation: eq 1s ease-in-out infinite alternate; }
+  .gate .eq i:nth-child(2) { animation-delay: -.4s; } .gate .eq i:nth-child(3) { animation-delay: -.7s; } .gate .eq i:nth-child(4) { animation-delay: -.2s; }
+  body.locked { overflow: hidden; }
+  body.locked .hero-in { animation-play-state: paused; }
+
+  /* ---------- レスポンシブ ---------- */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 28px 0; }
+    .stat:nth-child(3) { margin-left: 0; }
+    .engine-grid, .meter-block, .reserve-in { grid-template-columns: 1fr; }
+    .spec-table { grid-template-columns: 1fr; }
+    .spec-side img { aspect-ratio: 16/9; }
+    .g-item { flex-basis: 86vw; }
+  }
+  @media (max-width: 700px) {
+    .scrub { height: 260vh; }
+    .interior { height: 170vh; }
+    .colors { height: 330vh; }
+    .colors .stage img { object-fit: contain; object-position: 50% 42%; }
+    .nav-right { gap: 18px; }
+    .sound .lbl { display: none; }
+  }
+  @media (max-width: 560px) {
+    form { grid-template-columns: 1fr; }
+    .swatches { gap: 12px; }
+    .sw { width: 40px; height: 40px; }
+    .sw.on { transform: scale(1.1); }
+    .angles button { font-size: 10px; letter-spacing: 0.1em; padding-bottom: 10px; }
+    .hero h1 { letter-spacing: 0.03em; }
+    .hero-body { bottom: 72px; }
+    .hero-ctrl { bottom: 14px; padding: 10px 0; }
+    .scroll-cue { display: none; }
+    .stick-head { top: 84px; }
+    .cap { bottom: 48px; }
+    .cap p { font-size: 14px; }
+    .progress { display: none; }
+    .c-foot { flex-direction: column; align-items: flex-start; }
+    .colors .stage img { transform: scale(1.15); }
+    .g-ctrl button { padding: 12px; }
+    .statement p.big br, .hero-lead br { display: none; }
+    .spec-list li, .spec-table .row { font-size: 13px; }
+    .band { height: 60vh; height: 60svh; }
+    .f-links { gap: 18px 22px; }
+  }
+  @media (hover: none) {
+    .link:hover { background-size: 100% 1px; }
+    .submit:hover { background: var(--accent); color: #fff; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal, .hero-in, .cap { transition: none; animation: none; opacity: 1; transform: none; }
+    .scroll-cue::after, .sound.on .eq i { animation: none; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- 入口：音楽の案内 -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="brand">AZCAR</div>
+  <h2 id="gateTitle">OVERTURE</h2>
+  <p>このサイトは音楽が流れます。<br />音量にご注意ください。</p>
+  <div class="gate-btns">
+    <button class="link" id="enterSound">音楽ありで入る　ENTER <span aria-hidden="true">→</span></button>
+    <button class="link sub" id="enterMute">音楽なしで入る</button>
+  </div>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</div>
+
+<header class="nav" id="nav">
+  <a href="#top" class="brand">AZCAR</a>
+  <nav class="nav-links" aria-label="メインメニュー">
+    <a href="#design">DESIGN</a>
+    <a href="#colours">COLOURS</a>
+    <a href="#v10">V10</a>
+    <a href="#interior">INTERIOR</a>
+    <a href="#spec">SPEC</a>
+  </nav>
+  <div class="nav-right">
+    <button class="sound" id="soundBtn" aria-pressed="false" aria-label="音楽を再生"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">SOUND</span></button>
+    <a href="#reserve" class="link">商談予約</a>
+  </div>
+</header>
+<audio id="bgm" src="assets/overture.mp3" loop preload="none"></audio>
+
+<!-- ヒーロー -->
+<section class="hero" id="top">
+  <img class="poster" src="assets/img/hero_poster.jpg" alt="" aria-hidden="true" />
+  <video id="heroVideo" src="assets/hero.mp4" poster="assets/img/hero_poster.jpg" muted loop playsinline preload="auto" disablepictureinpicture aria-label="夕暮れのサーキットを走るOVERTURE"></video>
+  <div class="scrim"></div>
+  <div class="hero-body">
+    <div class="eyebrow hero-in">The Pure Analog V10 GT</div>
+    <h1 class="hero-in d2">OVERTURE</h1>
+    <div class="hero-row hero-in d3">
+      <p class="hero-lead">10気筒と、7速マニュアル。<br />画面も自動制御も削ぎ落として、<br />走る歓びだけを残した2シーターGT。</p>
+      <a href="#reserve" class="link">商談を予約する <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <button class="hero-ctrl" id="vidBtn" aria-label="映像を一時停止">PAUSE</button>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</section>
+
+<!-- ステートメント -->
+<section class="statement">
+  <p class="big reveal">数値の速さではなく、<em>右足と左手が機械とつながる瞬間</em>のために。<br />OVERTUREは、電動化の時代に向けて奏でる最後の序曲。</p>
+  <div class="stats">
+    <div class="stat reveal"><div class="v"><span data-count="5.2" data-dec="1">0</span><small>L V10</small></div><div class="k">TWIN-TURBO</div></div>
+    <div class="stat reveal"><div class="v"><span data-count="800">0</span><small>PS</small></div><div class="k">MAX POWER</div></div>
+    <div class="stat reveal"><div class="v"><span data-count="9000" data-sep="1">0</span><small>RPM</small></div><div class="k">REDLINE</div></div>
+    <div class="stat reveal"><div class="v"><span data-count="7">0</span><small>MT</small></div><div class="k">DOGLEG MANUAL</div></div>
+  </div>
+</section>
+
+<!-- DESIGN：スクロールで回り込む -->
+<section class="scrub" id="design">
+  <div class="stick">
+    <canvas id="scrubCanvas" aria-label="スクロールに合わせて車の周りを回り込む映像"></canvas>
+    <div class="shade"></div>
+    <div class="stick-head"><div class="eyebrow">Design</div></div>
+    <div class="cap" data-from="0" data-to="0.18">
+      <div class="n">01 — FRONT</div>
+      <h3>Slit-Light Face</h3>
+      <p>三本の光線を刻んだ細いスリットライト。低く構えたスプリッターが、夕闇の路面をなでるように照らす。</p>
+    </div>
+    <div class="cap" data-from="0.18" data-to="0.34">
+      <div class="n">02 — PROFILE</div>
+      <h3>The Long Nose</h3>
+      <p>V10をフロントアクスルの後ろに収めるための長いボンネット。キャビンは後方へ引かれ、古典的なGTの比率をつくる。</p>
+    </div>
+    <div class="cap" data-from="0.34" data-to="0.62">
+      <div class="n">03 — REAR</div>
+      <h3>Twin Tri-Line Tail</h3>
+      <p>左右に分かれた三本線のテールランプと、フィン付きディフューザー。走り去る姿まで、ひとつの彫刻として仕上げた。</p>
+    </div>
+    <div class="cap" data-from="0.62" data-to="1.01">
+      <div class="n">04 — HORIZON</div>
+      <h3>Into the Dusk</h3>
+      <p>サーキットの照明が灯るころ、ガンメタルのボディは空の色をまとって消えていく。</p>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="scrubBar"></i></div>
+  </div>
+</section>
+
+<!-- ギャラリー -->
+<section class="gallery">
+  <div class="gallery-head">
+    <div>
+      <div class="eyebrow reveal">Gallery</div>
+      <h2 class="h-sec reveal">Every Angle.</h2>
+    </div>
+    <div class="g-ctrl">
+      <button id="gPrev" aria-label="前の写真">←</button>
+      <span id="gCount" aria-live="polite">01 / 04</span>
+      <button id="gNext" aria-label="次の写真">→</button>
+    </div>
+  </div>
+  <div class="g-track" id="gTrack">
+    <figure class="g-item"><img src="assets/img/circuit.jpg" alt="夕暮れのサーキットを走るOVERTURE" loading="lazy" /><figcaption>DUSK AT THE CIRCUIT</figcaption></figure>
+    <figure class="g-item"><img src="assets/img/side.jpg" alt="OVERTUREの真横のシルエット" loading="lazy" /><figcaption>PROFILE</figcaption></figure>
+    <figure class="g-item"><img src="assets/img/rear.jpg" alt="OVERTUREのリア斜め後ろ" loading="lazy" /><figcaption>REAR THREE-QUARTER</figcaption></figure>
+    <figure class="g-item"><img src="assets/img/door.jpg" alt="ドアを開けたOVERTURE" loading="lazy" /><figcaption>DIHEDRAL DOOR</figcaption></figure>
+  </div>
+  <div class="g-bar" aria-hidden="true"><i id="gBar"></i></div>
+</section>
+
+<!-- カラー：スクロールで色が変わる -->
+<section class="colors" id="colours">
+  <div class="stick">
+    <div class="stage" id="colorStage">
+      <img class="on" src="assets/img/color_gunmetal.jpg" alt="グラファイト・ガンメタリックのOVERTURE" />
+      <img src="assets/img/color_red.jpg" alt="キャンディレッドのOVERTURE" />
+      <img src="assets/img/color_green.jpg" alt="フォレストエメラルドのOVERTURE" />
+      <img src="assets/img/color_titanium.jpg" alt="ジャパン・チタニウムのOVERTURE" />
+      <img src="assets/img/color_blue.jpg" alt="ミッドナイトブルーのOVERTURE" />
+    </div>
+    <div class="shade"></div>
+    <div class="stick-head">
+      <div class="eyebrow">Colours</div>
+      <h2 class="h-sec" style="font-size:clamp(30px,4.4vw,64px)">Five Shades of Dusk.</h2>
+    </div>
+    <div class="c-foot">
+      <div class="c-name" aria-live="polite">
+        <div class="idx" id="cIdx">01 / 05</div>
+        <b id="cName">GRAPHITE GUNMETAL</b>
+        <span id="cDesc">グラファイト・ガンメタリック ／ 標準色</span>
+      </div>
+      <div class="swatches" role="group" aria-label="ボディカラー">
+        <button class="sw on" aria-pressed="true" style="background:radial-gradient(circle at 35% 30%,#8a8b90,#2e2f33 55%,#121214)" aria-label="グラファイト・ガンメタリック"></button>
+        <button class="sw" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#e0475a,#8a0f1c 55%,#3a050b)" aria-label="キャンディレッド"></button>
+        <button class="sw" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#4f8a6a,#1b4a33 55%,#0a1f15)" aria-label="フォレストエメラルド"></button>
+        <button class="sw" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#ddd3c4,#9b9080 55%,#4c463e)" aria-label="ジャパン・チタニウム"></button>
+        <button class="sw" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#4a68b8,#14275e 55%,#070f26)" aria-label="ミッドナイトブルー"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V10 -->
+<section class="engine" id="v10">
+  <div class="eyebrow reveal">Powertrain</div>
+  <h2 class="h-sec reveal">Calibre V10.</h2>
+  <p class="p-sec reveal">フロントミッドに搭載した5.2リッターV10ツインターボ。チタン製の等長エキゾーストが、10気筒それぞれの鼓動をそろえて奏でる。</p>
+  <div class="engine-grid">
+    <div class="reveal">
+      <div class="engine-view" id="engineView">
+        <img class="on" src="assets/img/v10_front.jpg" alt="V10エンジン 斜め前" />
+        <img src="assets/img/v10_side.jpg" alt="V10エンジン 横" loading="lazy" />
+        <img src="assets/img/v10_rear.jpg" alt="V10エンジン 斜め後ろ" loading="lazy" />
+        <img src="assets/img/v10_top.jpg" alt="V10エンジン 真上" loading="lazy" />
+      </div>
+      <div class="angles" role="tablist" aria-label="エンジンの角度">
+        <button class="on" role="tab" aria-selected="true">FRONT 3/4</button>
+        <button role="tab" aria-selected="false">SIDE</button>
+        <button role="tab" aria-selected="false">REAR 3/4</button>
+        <button role="tab" aria-selected="false">TOP</button>
+      </div>
+    </div>
+    <ul class="spec-list reveal">
+      <li><span>形式</span><span>V型10気筒 DOHC ツインターボ</span></li>
+      <li><span>排気量</span><span>5,204 cc</span></li>
+      <li><span>最高出力</span><span>800 PS / 8,500 rpm</span></li>
+      <li><span>最大トルク</span><span>780 Nm / 5,500 rpm</span></li>
+      <li><span>レッドゾーン</span><span>9,000 rpm</span></li>
+      <li><span>排気系</span><span>チタン製 等長エキゾースト</span></li>
+      <li><span>吸気</span><span>カーボン製エアボックス</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- インテリア -->
+<section class="interior" id="interior">
+  <div class="stick">
+    <div class="cw"><div class="cw-in" id="cockpitImg">
+      <img src="assets/img/cockpit.jpg" alt="OVERTUREのコックピット" loading="lazy" />
+      <div class="start-glow" id="startGlow" aria-hidden="true"></div>
+    </div></div>
+    <div class="shade"></div>
+    <div class="interior-copy">
+      <div class="eyebrow">Interior</div>
+      <h2 class="h-sec" style="font-size:clamp(34px,5vw,72px)">Analog Sanctuary.</h2>
+      <p class="p-sec" style="color:rgba(242,242,244,0.85)">黒のアルカンターラと白いステッチ、カーボンとチタン。赤いスタートボタンを押した瞬間から、操作のすべてが手に返ってくる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- メーター -->
+<section class="meter-block">
+  <img class="reveal" src="assets/img/meter.jpg" alt="3連スケルトンメーター" loading="lazy" />
+  <div>
+    <div class="eyebrow reveal">Instruments</div>
+    <h2 class="h-sec reveal" style="font-size:clamp(32px,4.4vw,64px)">Haute Horology.</h2>
+    <ul class="feat reveal">
+      <li><b>SKELETON TRIPLE GAUGE</b><span>中央に10,000rpm計、左右に速度計とブースト計。機械式時計のように、内部の歯車を透かして見せる。</span></li>
+      <li><b>7-SPEED DOGLEG MT</b><span>1速を左下に置いたドッグレッグ配置。2速から3速へのシフトが一直線で決まる。</span></li>
+      <li><b>TITANIUM WHEEL</b><span>削り出しチタンの3本スポークに、アルカンターラのリム。</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 写真の帯（文字なし） -->
+<div class="band" aria-hidden="true"><img id="bandImg" src="assets/img/rear.jpg" alt="" loading="lazy" /></div>
+
+<!-- 諸元 -->
+<section class="spec" id="spec">
+  <div class="eyebrow reveal">Specification</div>
+  <h2 class="h-sec reveal">Technical Data.</h2>
+  <div class="spec-side reveal"><img src="assets/img/side.jpg" alt="OVERTUREの真横" loading="lazy" /></div>
+  <div class="spec-table">
+    <dl class="reveal">
+      <dt>PERFORMANCE</dt>
+      <div class="row"><span>0–100 km/h</span><span>2.9 s</span></div>
+      <div class="row"><span>0–200 km/h</span><span>8.4 s</span></div>
+      <div class="row"><span>最高速度</span><span>340 km/h</span></div>
+      <div class="row"><span>パワーウェイトレシオ</span><span>1.73 kg/PS</span></div>
+    </dl>
+    <dl class="reveal">
+      <dt>CHASSIS</dt>
+      <div class="row"><span>レイアウト</span><span>フロントミッド / 後輪駆動</span></div>
+      <div class="row"><span>構造</span><span>カーボンモノコック</span></div>
+      <div class="row"><span>変速機</span><span>7速ドッグレッグMT</span></div>
+      <div class="row"><span>乾燥重量</span><span>1,380 kg</span></div>
+    </dl>
+    <dl class="reveal">
+      <dt>DIMENSIONS</dt>
+      <div class="row"><span>全長</span><span>4,620 mm</span></div>
+      <div class="row"><span>全幅</span><span>1,990 mm</span></div>
+      <div class="row"><span>全高</span><span>1,180 mm</span></div>
+      <div class="row"><span>乗車定員</span><span>2 名</span></div>
+    </dl>
+  </div>
+  <p class="note">※ AZcar OVERTURE は架空の車です。掲載している数値・画像はすべて創作です。</p>
+</section>
+
+<!-- 商談予約 -->
+<section class="reserve" id="reserve">
+  <div class="reserve-in">
+    <div>
+      <div class="eyebrow reveal">Reservation</div>
+      <h2 class="h-sec reveal">Begin Your<br />Overture.</h2>
+      <p class="p-sec reveal">専任のコンサルタントが、仕様のご相談から試乗のご案内までを個別に承ります。</p>
+    </div>
+    <form id="reserveForm" class="reveal" novalidate>
+      <div class="f" data-req="name"><label for="fName">お名前<em>必須</em><small>NAME</small></label><input id="fName" name="name" autocomplete="name" required /><span class="err">お名前を入力してください。</span></div>
+      <div class="f"><label for="fTel">電話番号<small>TEL</small></label><input id="fTel" name="tel" type="tel" autocomplete="tel" /></div>
+      <div class="f full" data-req="email"><label for="fMail">メールアドレス<em>必須</em><small>EMAIL</small></label><input id="fMail" name="email" type="email" autocomplete="email" required /><span class="err">正しいメールアドレスを入力してください。</span></div>
+      <div class="f"><label for="fType">ご用件<small>PURPOSE</small></label>
+        <select id="fType" name="type"><option>商談のご予約</option><option>試乗のご予約</option><option>仕様のご相談</option><option>資料請求</option></select></div>
+      <div class="f"><label for="fColor">ご希望のカラー<small>COLOUR</small></label>
+        <select id="fColor" name="color"><option>Graphite Gunmetal</option><option>Candy Red</option><option>Forest Emerald</option><option>Japan Titanium</option><option>Midnight Blue</option></select></div>
+      <div class="f full"><label for="fMsg">ご希望の日時・ご質問<small>MESSAGE</small></label><textarea id="fMsg" name="msg"></textarea></div>
+      <button type="submit" class="submit">予約を送信する <span aria-hidden="true">→</span></button>
+      <p class="thanks" role="status">ありがとうございます。担当コンサルタントより2営業日以内にご連絡いたします。<br />（デモサイトのため、実際には送信されません）</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="f-top">
+    <a href="#top" class="brand">AZCAR</a>
+    <nav class="f-links" aria-label="フッターメニュー">
+      <a href="#design">DESIGN</a><a href="#colours">COLOURS</a><a href="#v10">V10</a><a href="#interior">INTERIOR</a><a href="#spec">SPEC</a><a href="#reserve">RESERVATION</a>
+    </nav>
+  </div>
+  <div class="f-bottom">
+    <span>AZcar は架空のブランドです。実在の企業・製品とは関係ありません。</span>
+    <span>© 2026 AZCAR</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = () => innerWidth <= 700;
+  const clamp01 = v => Math.min(Math.max(v, 0), 1);
+  const progressOf = el => { const r = el.getBoundingClientRect(); return clamp01(-r.top / (r.height - innerHeight)); };
+
+  // ---- ナビ ----
+  const nav = document.getElementById('nav');
+
+  // ---- ヒーロー動画（動きを減らす設定なら静止画） ----
+  const video = document.getElementById('heroVideo');
+  const vidBtn = document.getElementById('vidBtn');
+  const setVid = play => {
+    if (play) { video.play().catch(() => {}); vidBtn.textContent = 'PAUSE'; vidBtn.setAttribute('aria-label', '映像を一時停止'); }
+    else { video.pause(); vidBtn.textContent = 'PLAY'; vidBtn.setAttribute('aria-label', '映像を再生'); }
+  };
+  vidBtn.addEventListener('click', () => setVid(video.paused));
+
+  // ---- 音楽（初期は無音。ボタンで再生） ----
+  const bgm = document.getElementById('bgm');
+  const soundBtn = document.getElementById('soundBtn');
+  let fadeT;
+  const fadeTo = (target, done) => {
+    clearInterval(fadeT);
+    fadeT = setInterval(() => {
+      const d = target - bgm.volume;
+      if (Math.abs(d) < 0.04) { bgm.volume = target; clearInterval(fadeT); done && done(); return; }
+      bgm.volume = Math.min(1, Math.max(0, bgm.volume + Math.sign(d) * 0.04));
+    }, 40);
+  };
+  bgm.addEventListener('error', () => { soundBtn.hidden = true; });
+  const setSound = on => {
+    soundBtn.classList.toggle('on', on);
+    soundBtn.setAttribute('aria-pressed', on);
+    soundBtn.setAttribute('aria-label', on ? '音楽を停止' : '音楽を再生');
+    if (on) { bgm.volume = 0; bgm.play().then(() => fadeTo(0.7)).catch(() => soundBtn.classList.remove('on')); }
+    else fadeTo(0, () => bgm.pause());
+  };
+  soundBtn.addEventListener('click', () => setSound(!soundBtn.classList.contains('on')));
+
+  // ---- 入口：選んだら映像と（必要なら）音楽を開始 ----
+  const gate = document.getElementById('gate');
+  const enter = withSound => {
+    gate.classList.add('out');
+    document.body.classList.remove('locked');
+    setVid(!reduce);
+    if (withSound) setSound(true);
+    try { sessionStorage.setItem('ovt-entered', withSound ? 'sound' : 'mute'); } catch (e) {}
+    setTimeout(() => gate.remove(), 1300);
+  };
+  document.getElementById('enterSound').addEventListener('click', () => enter(true));
+  document.getElementById('enterMute').addEventListener('click', () => enter(false));
+  // 同じタブで再読み込みしたときは入口を省略（音楽は自動再生できないので無音で入る）
+  let seen = null; try { seen = sessionStorage.getItem('ovt-entered'); } catch (e) {}
+  if (seen) enter(false); else document.getElementById('enterSound').focus();
+
+  // ---- 出現アニメーションと数字カウントアップ ----
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    io.unobserve(e.target);
+  }), { threshold: 0.18 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  function countUp(el) {
+    const end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), sep = el.dataset.sep;
+    const fmt = v => { const s = v.toFixed(dec); return sep ? Number(s).toLocaleString('en-US') : s; };
+    if (reduce) { el.textContent = fmt(end); return; }
+    const t0 = performance.now(), dur = 1600;
+    const tick = t => { const p = Math.min((t - t0) / dur, 1); el.textContent = fmt(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
+  // ---- DESIGN：連番画像（全240コマ。慣性で追いかけ、隣のコマと溶かして滑らかに） ----
+  const N = 240;
+  const scrub = document.getElementById('design');
+  const canvas = document.getElementById('scrubCanvas');
+  const ctx = canvas.getContext('2d');
+  const caps = [...scrub.querySelectorAll('.cap')];
+  const bar = document.getElementById('scrubBar');
+  const dir = small() ? 'assets/seq_m' : 'assets/seq';
+  const imgs = new Array(N), ready = new Array(N).fill(false);
+  let loaded = false;
+  // 粗い順に読み込む（8コマおき→4→2→全部）。途中でも近いコマで動きが成立する
+  const loadFrames = () => {
+    if (loaded) return; loaded = true;
+    const order = [], seen = new Set();
+    for (const s of [8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    let next = 0;
+    const pump = () => {
+      if (next >= order.length) return;
+      const i = order[next++], im = new Image();
+      im.src = `${dir}/f${String(i + 1).padStart(3, '0')}.jpg`;
+      imgs[i] = im;
+      im.decode().then(() => { ready[i] = true; if (i === 0 || Math.abs(i - pos) < 8) drawn = -1, kick(); }).catch(() => {}).finally(pump);
+    };
+    for (let k = 0; k < 6; k++) pump(); // 同時6本
+  };
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadFrames(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(scrub);
+
+  function nearest(i) {
+    if (ready[i]) return imgs[i];
+    for (let d = 1; d < N; d++) { if (ready[i - d]) return imgs[i - d]; if (ready[i + d]) return imgs[i + d]; }
+    return null;
+  }
+  let box = null;
+  function sizeCanvas() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; box = null; drawn = -1;
+  }
+  function layout(im) {
+    const cw = canvas.width, ch = canvas.height, ir = im.naturalWidth / im.naturalHeight;
+    let w, h, x, y;
+    if (cw / ch < 0.9) { // 縦長画面：横幅に合わせ、上寄りに置いて下に文章の余白を作る
+      w = cw * 1.25; h = w / ir; x = (cw - w) / 2; y = ch * 0.3 - h / 2 + h * 0.1;
+    } else {
+      if (cw / ch > ir) { w = cw; h = cw / ir; } else { h = ch; w = ch * ir; }
+      x = (cw - w) / 2; y = (ch - h) / 2;
+    }
+    return { x, y, w, h, fill: cw / ch < 0.9 };
+  }
+  function paint(v) {
+    const a = Math.floor(v), f = v - a;
+    const A = nearest(a); if (!A) return;
+    box = box || layout(A);
+    ctx.globalAlpha = 1;
+    if (box.fill) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.drawImage(A, box.x, box.y, box.w, box.h);
+    if (f > 0.04 && a + 1 < N && ready[a + 1] && imgs[a + 1] !== A) { // 次のコマを重ねて中間を作る
+      ctx.globalAlpha = f; ctx.drawImage(imgs[a + 1], box.x, box.y, box.w, box.h); ctx.globalAlpha = 1;
+    }
+  }
+  // 目標位置へ毎フレーム少しずつ近づける（ホイールの段差を吸収）
+  let pos = 0, target = 0, drawn = -1, running = false, last = 0;
+  function loop(t) {
+    const dt = Math.min(64, t - (last || t)); last = t;
+    const k = reduce ? 1 : 1 - Math.pow(0.86, dt / 16.7);
+    pos += (target - pos) * k;
+    if (Math.abs(target - pos) < 0.005) pos = target;
+    const q = Math.round(pos * 50) / 50;
+    if (q !== drawn) { drawn = q; paint(q); }
+    if (pos !== target) requestAnimationFrame(loop); else { running = false; last = 0; }
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(loop); } }
+  function drawScrub() {
+    const p = progressOf(scrub);
+    target = p * (N - 1);
+    kick();
+    caps.forEach(c => c.classList.toggle('on', p >= +c.dataset.from && p < +c.dataset.to));
+    bar.style.width = (p * 100) + '%';
+  }
+
+  // ---- カラー：スクロールで切り替え ----
+  const COLORS = [
+    ['GRAPHITE GUNMETAL', 'グラファイト・ガンメタリック ／ 標準色'],
+    ['CANDY RED', 'キャンディレッド ／ 3コート・キャンディ'],
+    ['FOREST EMERALD', 'フォレストエメラルド ／ メタリック'],
+    ['JAPAN TITANIUM', 'ジャパン・チタニウム ／ サテンメタリック'],
+    ['MIDNIGHT BLUE', 'ミッドナイトブルー ／ パールメタリック'],
+  ];
+  const colSec = document.getElementById('colours');
+  const stageImgs = colSec.querySelectorAll('.stage img');
+  const sws = [...colSec.querySelectorAll('.sw')];
+  let curC = -1;
+  function setColor(c) {
+    if (c === curC) return; curC = c;
+    stageImgs.forEach((im, i) => im.classList.toggle('on', i === c));
+    sws.forEach((s, i) => { s.classList.toggle('on', i === c); s.setAttribute('aria-pressed', i === c); });
+    document.getElementById('cIdx').textContent = `0${c + 1} / 05`;
+    document.getElementById('cName').textContent = COLORS[c][0];
+    document.getElementById('cDesc').textContent = COLORS[c][1];
+  }
+  const drawColors = () => setColor(Math.min(4, Math.floor(progressOf(colSec) * 5)));
+  sws.forEach((s, i) => s.addEventListener('click', () => {
+    const top = colSec.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (colSec.offsetHeight - innerHeight) * (i + 0.5) / 5, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  // ---- インテリア：寄る＋スタートボタンが光る ----
+  const inter = document.getElementById('interior');
+  const cImg = document.getElementById('cockpitImg');
+  const glow = document.getElementById('startGlow');
+  function drawInterior() {
+    const p = progressOf(inter);
+    cImg.style.transform = `scale(${1 + (reduce ? 0 : p * 0.35)})`;
+    glow.style.opacity = Math.max(0, 1 - Math.abs(p - 0.45) / 0.25).toFixed(3);
+  }
+
+  // ---- 写真の帯：ゆっくり動く ----
+  const band = document.getElementById('bandImg');
+  function drawBand() {
+    if (reduce) return;
+    const r = band.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = (innerHeight - r.top) / (innerHeight + r.height);
+    band.style.transform = `translateY(${(p - 0.5) * -10}%)`;
+  }
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      nav.classList.toggle('solid', scrollY > innerHeight * 0.6);
+      drawScrub(); drawColors(); drawInterior(); drawBand();
+      ticking = false;
+    });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { sizeCanvas(); onScroll(); });
+  sizeCanvas(); onScroll();
+
+  // ---- ギャラリー ----
+  const track = document.getElementById('gTrack');
+  const items = track.querySelectorAll('.g-item');
+  const gPrev = document.getElementById('gPrev'), gNext = document.getElementById('gNext');
+  const itemW = () => items[0].getBoundingClientRect().width + 20;
+  const gIndex = () => Math.round(track.scrollLeft / itemW());
+  const gUpdate = () => {
+    const i = Math.min(items.length - 1, gIndex());
+    document.getElementById('gCount').textContent = `0${i + 1} / 0${items.length}`;
+    document.getElementById('gBar').style.left = (i * 100 / items.length) + '%';
+    gPrev.disabled = i === 0;
+    gNext.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  };
+  gPrev.onclick = () => track.scrollBy({ left: -itemW(), behavior: 'smooth' });
+  gNext.onclick = () => track.scrollBy({ left: itemW(), behavior: 'smooth' });
+  track.addEventListener('scroll', () => requestAnimationFrame(gUpdate), { passive: true });
+  gUpdate();
+
+  // ---- V10 アングル切替 ----
+  const eImgs = document.querySelectorAll('#engineView img');
+  const aBtns = document.querySelectorAll('.angles button');
+  aBtns.forEach((b, a) => b.addEventListener('click', () => {
+    aBtns.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+    eImgs.forEach((im, i) => im.classList.toggle('on', i === a));
+  }));
+
+  // ---- 予約フォーム（デモ：送信しない） ----
+  const form = document.getElementById('reserveForm');
+  const checks = { name: v => v.trim().length > 0, email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) };
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    form.querySelectorAll('[data-req]').forEach(f => {
+      const input = f.querySelector('input');
+      const ok = checks[f.dataset.req](input.value);
+      f.classList.toggle('bad', !ok);
+      input.setAttribute('aria-invalid', !ok);
+      if (!ok && !first) first = input;
+    });
+    if (first) { first.focus(); return; }
+    form.classList.add('sent');
+  });
+  form.addEventListener('input', e => {
+    const f = e.target.closest('[data-req]');
+    if (f && f.classList.contains('bad') && checks[f.dataset.req](e.target.value)) { f.classList.remove('bad'); e.target.setAttribute('aria-invalid', 'false'); }
+  });
+})();
+</script>
+</body>
+</html>
